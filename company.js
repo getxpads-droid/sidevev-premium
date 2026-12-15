@@ -25,3 +25,16 @@ window.COMPANY = {
     if (v && v.charAt(0) !== "[") el.setAttribute("href", (k === "email" ? "mailto:" : "tel:") + v.replace(/\s+/g, ""));
   });
 })();
+
+/* schema.org JSON-LD (ProfessionalService) built from the values above; placeholders "[...]" are left out */
+(function () {
+  var c = window.COMPANY || {}, ok = function (v) { return v && String(v).charAt(0) !== '['; };
+  var ld = { '@context': 'https://schema.org', '@type': 'ProfessionalService', name: ok(c.name) ? c.name : (c.brand || 'Sidevev'), alternateName: c.brand || 'Sidevev',
+    description: 'Norsk webstudio som designer, bygger og følger opp nettsider for norske bedrifter.', url: location.origin + location.pathname.replace(/[^/]*$/, ''),
+    areaServed: { '@type': 'Country', name: 'Norge' }, knowsLanguage: ['nb', 'en'], priceRange: '20000-90000+ NOK' };
+  if (ok(c.phone)) ld.telephone = c.phone;
+  if (ok(c.email)) ld.email = c.email;
+  if (ok(c.address)) ld.address = { '@type': 'PostalAddress', streetAddress: c.address, addressCountry: 'NO' };
+  if (ok(c.orgnr)) ld.identifier = { '@type': 'PropertyValue', propertyID: 'Organisasjonsnummer', value: c.orgnr };
+  var s = document.createElement('script'); s.type = 'application/ld+json'; s.textContent = JSON.stringify(ld); document.head.appendChild(s);
+})();

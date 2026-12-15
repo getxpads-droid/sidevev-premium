@@ -373,3 +373,26 @@ html.sheet-open,html.dialog-open{overflow:hidden}
 
 @media (max-width:900px){.hero-title .ln:first-child>span{display:block}}
 @media (max-width:900px){.hero-inner{justify-content:flex-end}.hero-bottom{margin-top:18px}}
+
+/* services band */
+.build-band{padding:26px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden}
+.band-row{overflow:hidden}
+.band-track{display:flex;align-items:center;gap:clamp(22px,3vw,44px);width:max-content;animation:mq 48s linear infinite}
+.band-track span{font:500 clamp(28px,4vw,56px)/1.1 var(--sans);letter-spacing:-.035em;white-space:nowrap;color:var(--text)}
+.band-track span:nth-of-type(even){font-family:var(--serif);font-style:italic;font-weight:400;color:var(--mut)}
+.band-track i{width:9px;height:9px;border-radius:50%;background:var(--gold);flex:none}
+@media (prefers-reduced-motion:reduce){.band-track{animation:none;flex-wrap:wrap;width:auto;padding:0 var(--pad);gap:10px 22px}.band-track span:nth-of-type(n+9),.band-track i:nth-of-type(n+8){display:none}.band-track span{font-size:24px}}
+/* light section for rhythm: care plans */
+.care{background:#f3f0e8;color:#14151a}
+.care .eyebrow{color:#5b5d66}
+.care .h2{color:#0e0f13}
+.care .sec-lead{color:#4a4c55}
+.care .care-card{background:#fff;border-color:rgba(20,21,26,.1);box-shadow:0 20px 50px -30px rgba(20,21,26,.25)}
+.care .care-card.featured{border-color:#b08a3e;box-shadow:0 30px 70px -30px rgba(176,138,62,.45)}
+.care .care-with,.care .care-note{color:#5b5d66}
+.care .care-big,.care .care-price{color:#0e0f13}
+.care .care-inherit,.care .ck{color:#8a6420}
+.care .inc li{color:#22232a}
+.care .fine{color:#5b5d66}
+/* horizontal progress line for the 4 steps (desktop too) */
+@media (min-width:901px){.motion .proc-dots{display:flex;gap:6px;margin-top:28px;max-width:420px}.motion .proc-dots span{flex:1;height:2px;border-radius:2px;background:var(--line2);transition:background .4s}.motion .proc-dots span.on,.motion .proc-dots span.done{background:var(--gold)}}

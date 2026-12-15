@@ -200,7 +200,7 @@
   var steps = document.querySelectorAll('.proc li'), dots = document.querySelectorAll('.proc-dots span');
   function setStep(n) {
     steps.forEach(function (s, i) { s.classList.toggle('on', i === n); });
-    dots.forEach(function (s, i) { s.classList.toggle('on', i === n); });
+    dots.forEach(function (s, i) { s.classList.toggle('on', i === n); s.classList.toggle('done', i < n); });
   }
   setStep(0);
   window.__procP = 0;
