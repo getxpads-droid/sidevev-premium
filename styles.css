@@ -372,3 +372,4 @@ html.sheet-open,html.dialog-open{overflow:hidden}
 @keyframes fieldIn{from{opacity:0;transform:translateY(10px)}}
 
 @media (max-width:900px){.hero-title .ln:first-child>span{display:block}}
+@media (max-width:900px){.hero-inner{justify-content:flex-end}.hero-bottom{margin-top:18px}}
