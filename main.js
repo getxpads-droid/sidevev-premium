@@ -248,3 +248,40 @@
 
   addEventListener('load', function () { ScrollTrigger.refresh(); });
 })();
+
+/* v3.5 SPECIAL: 3D tilt of the example store (pointer, device tilt, scroll) */
+(function () {
+  var scene = document.getElementById('sp-scene'), tilt = document.getElementById('sp-tilt');
+  if (!scene || !tilt) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { tilt.style.setProperty('--rx', '3deg'); tilt.style.setProperty('--ry', '-10deg'); return; }
+  tilt.classList.add('sp-float');
+  var tx = 4, ty = -14, cx = 4, cy = -14, raf = 0, visible = true, base = null;
+  function loop() {
+    cx += (tx - cx) * 0.08; cy += (ty - cy) * 0.08;
+    tilt.style.setProperty('--rx', cx.toFixed(2) + 'deg'); tilt.style.setProperty('--ry', cy.toFixed(2) + 'deg');
+    if (Math.abs(tx - cx) > 0.02 || Math.abs(ty - cy) > 0.02) raf = requestAnimationFrame(loop); else raf = 0;
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(loop); }
+  var fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
+  if (fine) {
+    scene.addEventListener('pointermove', function (e) {
+      var r = scene.getBoundingClientRect();
+      var px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
+      ty = -14 + px * 18; tx = 4 - py * 12; kick();
+    });
+    scene.addEventListener('pointerleave', function () { tx = 4; ty = -14; kick(); });
+  } else if (window.DeviceOrientationEvent) {
+    window.addEventListener('deviceorientation', function (e) {
+      if (!visible || e.gamma == null || e.beta == null) return;
+      if (!base) base = { g: e.gamma, b: e.beta };
+      var g = Math.max(-25, Math.min(25, e.gamma - base.g)), b = Math.max(-25, Math.min(25, e.beta - base.b));
+      ty = -12 + g * 0.4; tx = 4 - b * 0.25; kick();
+    });
+  }
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; tilt.style.animationPlayState = visible ? 'running' : 'paused'; }).observe(scene);
+  if (window.gsap && window.ScrollTrigger) {
+    var prod = tilt.querySelector('.sp-prod'), mini = tilt.querySelector('.sp-mini');
+    if (prod) gsap.fromTo(prod, { yPercent: 10 }, { yPercent: -8, ease: 'none', scrollTrigger: { trigger: scene, start: 'top bottom', end: 'bottom top', scrub: true } });
+    if (mini) gsap.fromTo(mini, { yPercent: -8 }, { yPercent: 10, ease: 'none', scrollTrigger: { trigger: scene, start: 'top bottom', end: 'bottom top', scrub: true } });
+  }
+})();
