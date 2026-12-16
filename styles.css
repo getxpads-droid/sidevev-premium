@@ -724,3 +724,122 @@ img{height:auto}
 @media (max-width:480px){.sp-prices{grid-template-columns:minmax(0,1fr);gap:20px}.sp-price{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:14px}.sp-price-l{grid-column:1/-1}.sp-price-v{flex-direction:row;align-items:baseline;gap:10px;flex-wrap:wrap}.sp-badge{justify-self:start}}
 @media (min-width:1001px) and (max-width:1240px){.care-disc{font-size:10.5px;padding:5px 8px}}
 @media (max-width:360px){.sp-price{grid-template-columns:minmax(0,1fr);row-gap:10px}.sp-badge{font-size:11.5px}}
+
+/* ===== v3.6 – SPECIAL: always-on 3D idle motion; black-on-lime savings badges inside the card; opaque header over dark sections ===== */
+.sp-badge,.sp-badge span{color:#0d1f1a!important}
+.sp-badge{font-weight:600;max-width:100%}
+@media (max-width:480px){
+  .sp-price{grid-template-columns:minmax(0,1fr);row-gap:10px}
+  .sp-price-v{flex-direction:row;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .sp-badge{justify-self:start}
+}
+/* header after the hero: solid paper behind logo + links, short soft fade only below them */
+.hdr.past{padding-bottom:26px;background:linear-gradient(180deg,#f3f1ec 0%,#f3f1ec calc(100% - 26px),rgba(243,241,236,.72) calc(100% - 14px),rgba(243,241,236,0) 100%)!important}
+/* ... and over the dark SPECIAL section / dark footer: solid deep green behind the links, cream links */
+.hdr.past.on-darksec{background:linear-gradient(180deg,#14352c 0%,#14352c calc(100% - 26px),rgba(20,53,44,.72) calc(100% - 14px),rgba(20,53,44,0) 100%)!important}
+/* 3D idle motion: nested layers so idle sway, scroll rotation and pointer tilt compose */
+.sp-sway,.sp-scroll{position:relative;transform-style:preserve-3d}
+.sp-tilt{transition:none}
+@media (prefers-reduced-motion:no-preference){
+  .sp-tilt.sp-float{animation:none}
+  .sp-scene .sp-sway{animation:spsway 8s ease-in-out infinite;will-change:transform}
+  .sp-scene .sp-prod{animation:spdepthA 8s ease-in-out infinite}
+  .sp-scene .sp-mini{animation:spdepthB 8s ease-in-out infinite}
+  .sp-scene .sp-chip{animation:spdepthC 8s ease-in-out infinite}
+  .sp-scene.sp-paused .sp-sway,.sp-scene.sp-paused .sp-prod,.sp-scene.sp-paused .sp-mini,.sp-scene.sp-paused .sp-chip{animation-play-state:paused}
+}
+@keyframes spsway{
+  0%,100%{transform:rotateX(5deg) rotateY(-24deg) translateY(0)}
+  25%{transform:rotateX(-3deg) rotateY(-8deg) translateY(-6px)}
+  50%{transform:rotateX(-6deg) rotateY(16deg) translateY(0)}
+  75%{transform:rotateX(2deg) rotateY(-6deg) translateY(6px)}
+}
+@keyframes spdepthA{0%,100%{transform:translateZ(80px) translate3d(0,var(--py,0px),0)}50%{transform:translateZ(80px) translate3d(-14px,calc(-10px + var(--py,0px)),0)}}
+@keyframes spdepthB{0%,100%{transform:translateZ(50px) translate3d(0,var(--py,0px),0)}50%{transform:translateZ(50px) translate3d(12px,calc(10px + var(--py,0px)),0)}}
+@keyframes spdepthC{0%,100%{transform:translateZ(110px) translate3d(var(--px,0px),var(--py,0px),0)}50%{transform:translateZ(110px) translate3d(calc(-8px + var(--px,0px)),calc(8px + var(--py,0px)),0)}}
+@media (prefers-reduced-motion:reduce){.sp-tilt{transition:none}}
+
+.sp-prod{transform:translateZ(80px) translate3d(0,var(--py,0px),0)}
+.sp-mini{transform:translateZ(50px) translate3d(0,var(--py,0px),0)}
+.sp-chip{transform:translateZ(110px) translate3d(var(--px,0px),var(--py,0px),0)}
+
+/* ===== v3.6 – Fjellull live 3D shop demo ===== */
+.f3-scene{padding:0!important;perspective:none}
+.f3-shop{position:relative;border-radius:16px;overflow:hidden;background:#f4f1ea;color:#141413;border:1px solid rgba(246,241,230,.18);box-shadow:0 40px 90px rgba(0,0,0,.45),0 6px 16px rgba(0,0,0,.25)}
+.f3-bar{background:#e9e5dc}
+.f3-nav{display:flex;align-items:center;gap:clamp(12px,2vw,28px);padding:14px clamp(14px,2vw,26px);border-bottom:1px solid rgba(20,20,19,.08);font-size:13px}
+.f3-nav b{font-weight:600;letter-spacing:.18em;font-size:15px;margin-right:auto}
+.f3-nav .mono{font-size:10.5px!important;letter-spacing:.12em!important;color:#4a4843!important}
+.f3-navbag{margin-left:auto;white-space:nowrap}
+.f3-body{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);align-items:stretch}
+.f3-view{position:relative;min-width:0;aspect-ratio:1/1.02;background:radial-gradient(70% 60% at 50% 42%,#fbf9f4 0%,#efebe2 60%,#e4dfd4 100%);overflow:hidden}
+.f3-canvas{position:absolute;inset:0 0 64px 0;width:100%;height:calc(100% - 64px);display:block;cursor:grab;touch-action:pan-y;outline:none}
+.f3-canvas:active{cursor:grabbing}
+.f3-canvas[hidden],.f3-fallback[hidden]{display:none}
+.f3-fallback{position:absolute;inset:0 0 64px 0;width:100%;height:calc(100% - 64px);object-fit:contain}
+.f3-drag{position:absolute;left:50%;top:12px;transform:translateX(-50%);margin:0;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.55);border:1px solid rgba(20,20,19,.08);font-size:10px!important;letter-spacing:.12em!important;color:#5a5852!important;pointer-events:none;transition:opacity .4s}
+.f3-shop.f3-dragged .f3-drag{opacity:0}
+.no-webgl .f3-drag{display:none}
+.f3-carousel{position:absolute;left:0;right:0;bottom:10px;display:flex;align-items:center;justify-content:center;gap:10px}
+.f3-thumbs{display:flex;gap:8px}
+.f3-thumb{width:48px;height:48px;padding:3px;border-radius:10px;border:1px solid rgba(20,20,19,.12);background:rgba(255,255,255,.7);cursor:pointer;transition:border-color .25s,transform .25s,box-shadow .25s}
+.f3-thumb img{width:100%;height:100%;object-fit:contain;display:block}
+.f3-thumb.on{border-color:#14352c;box-shadow:inset 0 0 0 1px #14352c,0 0 0 3px rgba(205,242,63,.55)}
+.f3-thumb:hover{transform:translateY(-2px)}
+.f3-arrow{width:40px;height:40px;border-radius:50%;border:1px solid rgba(20,20,19,.14);background:rgba(255,255,255,.7);color:#14352c;display:grid;place-items:center;cursor:pointer}
+.f3-arrow svg{width:16px;height:16px}
+.f3-thumb:focus-visible,.f3-arrow:focus-visible,.f3-size:focus-visible,.f3-sw:focus-visible,.f3-add:focus-visible,.f3-acc summary:focus-visible{outline:2px solid #14352c;outline-offset:2px}
+.f3-card{position:relative;margin:clamp(12px,1.6vw,22px);margin-left:0;padding:clamp(18px,2vw,28px);border-radius:18px;background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.85);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);box-shadow:0 24px 50px -24px rgba(20,20,19,.35),inset 0 1px 0 rgba(255,255,255,.9);align-self:center}
+.f3-coll{margin:0;font-size:10.5px!important;letter-spacing:.14em!important;color:#5f5d57!important}
+.f3-coll .mono{color:inherit!important}
+.f3-name{margin:10px 0 0;font-size:clamp(22px,1.9vw,30px);font-weight:500;letter-spacing:-.02em;line-height:1.1;color:#141413}
+.f3-price{margin:8px 0 0;font-size:19px;color:#2a2a28}
+.f3-opt{margin-top:18px}
+.f3-lbl{margin:0 0 8px;font-size:10.5px!important;letter-spacing:.12em!important;color:#5f5d57!important}
+.f3-lbl span{color:inherit!important}
+.f3-sizes{display:flex;gap:6px;flex-wrap:wrap}
+.f3-size{flex:1 1 0;min-width:42px;min-height:40px;border-radius:8px;border:1px solid rgba(20,20,19,.16);background:rgba(255,255,255,.7);font:500 12.5px var(--mono);color:#2a2a28;cursor:pointer;transition:border-color .2s,box-shadow .2s,background .2s}
+.f3-size.on{border-color:#14352c;box-shadow:inset 0 0 0 1px #14352c;background:#cdf23f;color:#0d1f1a}
+.f3-swatches{display:flex;gap:10px}
+.f3-sw{width:32px;height:32px;border-radius:50%;border:2px solid transparent;background:var(--c);box-shadow:inset 0 0 0 1px rgba(20,20,19,.12);cursor:pointer;position:relative;transition:transform .2s}
+.f3-sw.on{border-color:#14352c;box-shadow:0 0 0 2px #cdf23f,inset 0 0 0 1px rgba(20,20,19,.12)}
+.f3-sw:hover{transform:scale(1.08)}
+.f3-add{position:relative;width:100%;min-height:50px;margin-top:22px;border:0;border-radius:10px;background:#cdf23f;color:#0d1f1a;font:600 14px var(--mono);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;overflow:hidden;transition:background .25s}
+.f3-add:hover{background:#d8f75e}
+.f3-add-t,.f3-add-ok{display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .35s}
+.f3-add-ok{position:absolute;inset:0;transform:translateY(100%);opacity:0}
+.f3-add-ok svg{width:18px;height:18px}
+.f3-add.is-added{background:#14352c;color:#cdf23f}
+.f3-add.is-added .f3-add-t{transform:translateY(-100%);opacity:0}
+.f3-add.is-added .f3-add-ok{transform:translateY(0);opacity:1}
+.f3-acc{margin-top:16px;border-top:1px solid rgba(20,20,19,.1)}
+.f3-acc details{border-bottom:1px solid rgba(20,20,19,.1)}
+.f3-acc summary{list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:46px;cursor:pointer;font-size:14.5px;color:#1d1d1b}
+.f3-acc summary::-webkit-details-marker{display:none}
+.f3-acc summary i{position:relative;width:12px;height:12px}
+.f3-acc summary i::before,.f3-acc summary i::after{content:"";position:absolute;left:0;top:50%;width:12px;height:1.5px;background:#14352c;transition:transform .3s}
+.f3-acc summary i::after{transform:rotate(90deg)}
+.f3-acc details[open] summary i::after{transform:rotate(0)}
+.f3-acc details p{margin:0 0 14px;font-size:14px;line-height:1.5;color:#4a4843}
+@media (prefers-reduced-motion:no-preference){.f3-card.f3-swap{animation:f3swap .55s cubic-bezier(.2,.8,.2,1)}}
+@keyframes f3swap{0%{opacity:.2;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
+.f3-scene .sp-cap{margin-top:18px}
+.sp-3dline{display:inline-flex;align-items:center;gap:8px;margin:12px 0 0;padding:6px 12px;border-radius:999px;border:1px solid rgba(205,242,63,.45);color:#cdf23f;font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+@media (max-width:980px){
+  .f3-card{margin-left:clamp(12px,1.6vw,22px)}
+}
+@media (max-width:700px){
+  .f3-body{grid-template-columns:minmax(0,1fr)}
+  .f3-view{aspect-ratio:1/1.04}
+  .f3-card{margin:0 12px 12px;margin-top:-6px}
+  .f3-nav span.mono:not(.f3-navbag){display:none}
+}
+@media (max-width:360px){.f3-thumb{width:44px;height:44px}.f3-card{padding:16px}.f3-size{min-width:38px}}
+/* v3.6 fix: the 3D view must stay inside its grid column (aspect-ratio + stretched height widened it under the card) */
+.f3-view{width:100%;max-width:100%}
+@media (min-width:701px){.f3-view{aspect-ratio:auto;min-height:560px}.f3-body{min-height:560px}}
+.f3-sizes{flex-wrap:nowrap}
+.f3-size{min-width:0;padding:0 4px}
+@media (prefers-reduced-motion:reduce){.f3-drag{display:none}}
+/* v3.6: care-plan discount tag on the dark Automation card – solid lime with near-black text (readable) */
+.plan.is-featured .care-disc{background:#cdf23f;color:#0d1f1a;border-color:#cdf23f}

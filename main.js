@@ -61,6 +61,7 @@
   /* header: always visible so the navigation buttons stay at the top */
   var hdr = document.getElementById('hdr'), lastY = 0;
   var heroEl = document.getElementById('top');
+  var DARKSEC = [].slice.call(document.querySelectorAll('.special, .foot, footer')).filter(function (el, i, a) { return a.indexOf(el) === i; });
   function onScroll() {
     var y = scrollY || 0;
     /* cream links while the dark hero is behind the header; paper fade afterwards */
@@ -69,6 +70,14 @@
     hdr.classList.toggle('on-dark', dark);
     hdr.classList.toggle('past', !dark);
     hdr.classList.toggle('scrolled', y > 24);
+    /* v3.6: over dark sections after the hero (SPECIAL, footer) use a solid deep-green backdrop + cream links */
+    var ds = false;
+    if (!dark) {
+      var probe = hdrH() * 0.55;
+      for (var di = 0; di < DARKSEC.length; di++) { var dr = DARKSEC[di].getBoundingClientRect(); if (dr.top <= probe && dr.bottom > probe) { ds = true; break; } }
+    }
+    hdr.classList.toggle('on-darksec', ds);
+    if (ds) hdr.classList.add('on-dark');
     lastY = y;
   }
   /* fade edges on the mobile button row when it can scroll further */
@@ -249,19 +258,21 @@
   addEventListener('load', function () { ScrollTrigger.refresh(); });
 })();
 
-/* v3.5 SPECIAL: 3D tilt of the example store (pointer, device tilt, scroll) */
+/* v3.5/v3.6 SPECIAL: 3D example store. Layers: .sp-sway = always-on idle sway (CSS), .sp-scroll = scroll-driven rotation (GSAP), .sp-tilt = pointer / device tilt */
 (function () {
-  var scene = document.getElementById('sp-scene'), tilt = document.getElementById('sp-tilt');
-  if (!scene || !tilt) return;
+  var scene = document.getElementById('sp-scene'), tilt = document.getElementById('sp-tilt'), scrollL = document.getElementById('sp-scroll');
+  if (!scene || !tilt) return; /* v3.6: old tilted mockup replaced by live 3D shop */
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) { tilt.style.setProperty('--rx', '3deg'); tilt.style.setProperty('--ry', '-10deg'); return; }
   tilt.classList.add('sp-float');
   var tx = 4, ty = -14, cx = 4, cy = -14, raf = 0, visible = true, base = null;
+  function apply() { tilt.style.transform = 'rotateX(' + cx.toFixed(2) + 'deg) rotateY(' + cy.toFixed(2) + 'deg)'; }
   function loop() {
     cx += (tx - cx) * 0.08; cy += (ty - cy) * 0.08;
-    tilt.style.setProperty('--rx', cx.toFixed(2) + 'deg'); tilt.style.setProperty('--ry', cy.toFixed(2) + 'deg');
+    apply();
     if (Math.abs(tx - cx) > 0.02 || Math.abs(ty - cy) > 0.02) raf = requestAnimationFrame(loop); else raf = 0;
   }
   function kick() { if (!raf) raf = requestAnimationFrame(loop); }
+  apply();
   var fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
   if (fine) {
     scene.addEventListener('pointermove', function (e) {
@@ -278,10 +289,16 @@
       ty = -12 + g * 0.4; tx = 4 - b * 0.25; kick();
     });
   }
-  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; tilt.style.animationPlayState = visible ? 'running' : 'paused'; }).observe(scene);
-  if (window.gsap && window.ScrollTrigger) {
-    var prod = tilt.querySelector('.sp-prod'), mini = tilt.querySelector('.sp-mini');
-    if (prod) gsap.fromTo(prod, { yPercent: 10 }, { yPercent: -8, ease: 'none', scrollTrigger: { trigger: scene, start: 'top bottom', end: 'bottom top', scrub: true } });
-    if (mini) gsap.fromTo(mini, { yPercent: -8 }, { yPercent: 10, ease: 'none', scrollTrigger: { trigger: scene, start: 'top bottom', end: 'bottom top', scrub: true } });
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; scene.classList.toggle('sp-paused', !visible); }).observe(scene);
+  if (window.gsap && window.ScrollTrigger && scrollL) {
+    var mob = matchMedia('(max-width:900px)').matches;
+    var amp = mob ? 22 : 18;
+    gsap.fromTo(scrollL, { rotateY: amp, rotateX: mob ? -7 : -5 }, { rotateY: -amp, rotateX: mob ? 7 : 5, ease: 'none', force3D: true,
+      scrollTrigger: { trigger: scene, start: 'top bottom', end: 'bottom top', scrub: 0.6 } });
+    var prod = tilt.querySelector('.sp-prod'), mini = tilt.querySelector('.sp-mini'), chip = tilt.querySelector('.sp-chip');
+    var st = { trigger: scene, start: 'top bottom', end: 'bottom top', scrub: 0.6 };
+    if (prod) gsap.fromTo(prod, { '--py': '26px' }, { '--py': '-26px', ease: 'none', scrollTrigger: st });
+    if (mini) gsap.fromTo(mini, { '--py': '-22px' }, { '--py': '22px', ease: 'none', scrollTrigger: st });
+    if (chip) gsap.fromTo(chip, { '--py': '18px', '--px': '6px' }, { '--py': '-18px', '--px': '-6px', ease: 'none', scrollTrigger: st });
   }
 })();
