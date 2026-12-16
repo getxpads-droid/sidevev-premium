@@ -60,9 +60,14 @@
 
   /* header: always visible so the navigation buttons stay at the top */
   var hdr = document.getElementById('hdr'), lastY = 0;
+  var heroEl = document.getElementById('top');
   function onScroll() {
     var y = scrollY || 0;
-    hdr.classList.toggle('solid', y > 20);
+    /* cream links while the dark hero is behind the header; paper fade afterwards */
+    var hb = heroEl ? heroEl.getBoundingClientRect().bottom : 0;
+    var dark = hb > hdrH() * 0.6;
+    hdr.classList.toggle('on-dark', dark);
+    hdr.classList.toggle('past', !dark);
     lastY = y;
   }
   /* fade edges on the mobile button row when it can scroll further */
@@ -76,7 +81,7 @@
   if (navRow) { navRow.addEventListener('scroll', fades, { passive: true }); addEventListener('resize', fades); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fades); }
   /* highlight the button of the section in view, and keep it visible in the row */
   var pills = Array.prototype.slice.call(hdr.querySelectorAll('.nav-pill'));
-  var ids = ['services', 'work', 'process', 'pricing', 'faq', 'contact'];
+  var ids = ['services', 'work', 'process', 'pricing', 'faq', 'contact']; /* faq/work map to nearest visible link on mobile */
   var current = null;
   function setActive() {
     var line = hdrH() + Math.min(innerHeight * 0.3, 220), best = null;

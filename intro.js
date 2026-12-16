@@ -1,26 +1,45 @@
-/* Loading screen: wordmark + counter tied to real loading (fonts, page, first hero image). Max ~2.4 s, once per session. Never blocks. */
+/* Sidevev v3.3 loader: logo outline that fills bottom-to-top with real loading progress (0-100%), every visit. */
 (function () {
   var root = document.documentElement, el = document.getElementById('intro');
-  function done() { root.classList.remove('intro-on'); root.classList.add('intro-done'); window.__introDone = true; document.dispatchEvent(new CustomEvent('sv:intro-done')); }
-  if (!el || root.classList.contains('intro-skip')) { window.__introDone = true; return; }
-  try { sessionStorage.setItem('sv3-intro', '1'); } catch (e) {}
-  var bar = document.getElementById('intro-bar'), num = document.getElementById('intro-num');
-  var p = { fonts: 0, load: 0, img: 0 }, shown = 0, t0 = performance.now(), fin = false;
+  if (!el) { window.__introDone = true; return; }
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var rect = document.getElementById('ld-rect'), num = document.getElementById('intro-num');
+  var BOTTOM = 60, TOP = -1760; /* clip rect y: empty -> full */
+  var MIN = reduce ? 350 : 1500, MAX = 2400, FADE = reduce ? 250 : 650;
+  var p = { fonts: 0, load: 0, img: 0 }, shown = 0, t0 = performance.now(), fin = false, finished = false;
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { p.fonts = 1; }); else p.fonts = 1;
-  addEventListener('load', function () { p.load = 1; p.img = 1; });
-  document.addEventListener('DOMContentLoaded', function () {
-    var im = document.querySelector('.hs.on');
-    if (!im || im.complete) p.img = 1; else { im.addEventListener('load', function () { p.img = 1; }); im.addEventListener('error', function () { p.img = 1; }); }
-  });
+  function imgReady() { p.img = 1; }
+  var im = document.querySelector('.hero-bg img');
+  if (!im || im.complete) p.img = 1; else { im.addEventListener('load', imgReady); im.addEventListener('error', imgReady); }
+  if (document.readyState === 'complete') p.load = 1; else addEventListener('load', function () { p.load = 1; });
+  function draw(v) {
+    if (rect) rect.setAttribute('y', (BOTTOM - (BOTTOM - TOP) * v).toFixed(1));
+    if (num) num.textContent = String(Math.round(v * 100));
+  }
+  function done() {
+    if (finished) return; finished = true;
+    draw(1);
+    root.classList.add('intro-done');
+    window.__introDone = true;
+    document.dispatchEvent(new CustomEvent('sv:intro-done'));
+    setTimeout(function () { root.classList.remove('intro-on'); root.classList.add('intro-skip'); }, FADE + 50);
+  }
   function tick(now) {
     if (fin) return;
-    var t = now - t0, goal = t > 2000 ? 1 : (p.fonts * .3 + p.img * .4 + p.load * .3);
-    shown += (goal - shown) * .1; if (goal - shown < .004) shown = goal;
-    bar.style.transform = 'scaleX(' + shown.toFixed(3) + ')';
-    num.textContent = String(Math.round(shown * 100)).padStart(3, '0');
-    if ((shown >= 1 && t > 1200) || t > 2400) { fin = true; num.textContent = '100'; bar.style.transform = 'scaleX(1)'; setTimeout(done, 160); return; }
+    var t = now - t0;
+    var real = p.fonts * .3 + p.img * .45 + p.load * .25;
+    /* never run ahead of the minimum time, never lag behind it too much */
+    var goal = Math.min(real, Math.min(1, t / MIN));
+    if (t >= MAX) goal = 1;
+    shown += (goal - shown) * (reduce ? 1 : 0.12);
+    if (goal - shown < 0.004) shown = goal;
+    draw(shown);
+    if (shown >= 1 && t >= MIN) { fin = true; draw(1); setTimeout(done, reduce ? 60 : 220); return; }
     requestAnimationFrame(tick);
   }
+  draw(0);
   requestAnimationFrame(tick);
-  setTimeout(function () { if (!fin) { fin = true; done(); } }, 3000);
+  setTimeout(function () { if (!finished) { fin = true; done(); } }, MAX + 900);
+  /* back/forward cache restore: don't show a stale loader */
+  addEventListener('pageshow', function (e) { if (e.persisted) { fin = true; done(); root.classList.remove('intro-on'); root.classList.add('intro-skip'); } });
 })();
