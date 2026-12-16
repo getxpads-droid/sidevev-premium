@@ -550,12 +550,12 @@ img{height:auto}
 @media (max-width:520px){.srv-list{grid-template-columns:repeat(2,minmax(0,1fr))}.srv{min-width:0}.srv-name,.srv-name>span{overflow-wrap:anywhere}}
 
 /* ===== v3.3 loader: centred logo outline filling bottom-to-top, then elegant fade ===== */
-.intro{position:fixed;inset:0;z-index:400;background:var(--paper);display:none;align-items:center;justify-content:center;padding:0;transform:none!important;opacity:1;transition:opacity .65s cubic-bezier(.4,0,.2,1),visibility 0s linear .65s}
+.intro{position:fixed;inset:0;z-index:400;background:var(--paper);display:none;align-items:center;justify-content:center;padding:0;transform:none!important;opacity:1;transition:opacity .5s cubic-bezier(.4,0,.2,1),visibility 0s linear .5s}
 .intro-on .intro,.intro-done .intro{display:flex}
 .intro-done .intro{opacity:0;visibility:hidden;pointer-events:none}
 .intro-skip .intro{display:none!important}
 .intro-on body{overflow:hidden}
-.ld{display:flex;flex-direction:column;align-items:center;gap:22px;transition:transform .65s cubic-bezier(.4,0,.2,1),opacity .65s}
+.ld{display:flex;flex-direction:column;align-items:center;gap:22px;transition:transform .5s cubic-bezier(.4,0,.2,1),opacity .5s}
 .intro-done .ld{transform:scale(1.035);opacity:.0}
 .ld-svg{display:block;width:min(62vw,300px);height:auto;overflow:visible}
 .ld-num{margin:0;font:500 12px/1 var(--mono);letter-spacing:.14em;color:rgba(20,53,44,.6);font-variant-numeric:tabular-nums}

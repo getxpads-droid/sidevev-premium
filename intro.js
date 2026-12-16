@@ -5,7 +5,7 @@
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var rect = document.getElementById('ld-rect'), num = document.getElementById('intro-num');
   var BOTTOM = 60, TOP = -1760; /* clip rect y: empty -> full */
-  var MIN = reduce ? 350 : 1500, MAX = 2400, FADE = reduce ? 250 : 650;
+  var MIN = reduce ? 350 : 1350, MAX = 1600, FADE = reduce ? 250 : 500;
   var p = { fonts: 0, load: 0, img: 0 }, shown = 0, t0 = performance.now(), fin = false, finished = false;
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { p.fonts = 1; }); else p.fonts = 1;
   function imgReady() { p.img = 1; }
@@ -34,12 +34,12 @@
     shown += (goal - shown) * (reduce ? 1 : 0.12);
     if (goal - shown < 0.004) shown = goal;
     draw(shown);
-    if (shown >= 1 && t >= MIN) { fin = true; draw(1); setTimeout(done, reduce ? 60 : 220); return; }
+    if (shown >= 1 && t >= MIN) { fin = true; draw(1); setTimeout(done, reduce ? 60 : 120); return; }
     requestAnimationFrame(tick);
   }
   draw(0);
   requestAnimationFrame(tick);
-  setTimeout(function () { if (!finished) { fin = true; done(); } }, MAX + 900);
+  setTimeout(function () { if (!finished) { fin = true; done(); } }, 3100);
   /* back/forward cache restore: don't show a stale loader */
   addEventListener('pageshow', function (e) { if (e.persisted) { fin = true; done(); root.classList.remove('intro-on'); root.classList.add('intro-skip'); } });
 })();
