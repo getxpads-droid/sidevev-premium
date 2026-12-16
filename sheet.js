@@ -71,22 +71,15 @@
       if (dy > 90) close(sheet); else panel.style.transform = '';
     });
 
-    // start project -> close sheet, open intake form with package preselected
+    // start project -> close sheet, preselect package in the contact form and scroll there
     var start = sheet.querySelector('[data-sheet-start]');
     if (start) start.addEventListener('click', function () {
       var pkg = start.dataset.sheetStart;
-      var finish = function () {
-        var form = document.getElementById('intake-form'), dlg = document.getElementById('intake');
-        form.querySelector('.form-body').hidden = false; form.querySelector('.thanks').hidden = true;
-        form.elements.package.value = pkg;
-        lastTrigger = document.querySelector('[data-details="' + pkg + '"]');
-        if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
-      };
-      if (!sheet.open) return;
       sheet.classList.remove('closing'); sheet.close();
       document.documentElement.classList.remove('sheet-open');
       panel.style.transform = '';
-      finish();
+      lastTrigger = null;
+      if (window.SidevevGoContact) window.SidevevGoContact(pkg);
     });
   });
 })();
