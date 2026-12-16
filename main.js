@@ -68,6 +68,7 @@
     var dark = hb > hdrH() * 0.6;
     hdr.classList.toggle('on-dark', dark);
     hdr.classList.toggle('past', !dark);
+    hdr.classList.toggle('scrolled', y > 24);
     lastY = y;
   }
   /* fade edges on the mobile button row when it can scroll further */
@@ -130,9 +131,9 @@
   document.getElementById('again').addEventListener('click', function () { showForm(); form.elements.name.focus(); });
 
   /* hero slides */
-  var slides = document.querySelectorAll('.hs'), cap = document.getElementById('hero-cap'), si = 0;
+  var slides = document.querySelectorAll('.ls'), pslides = document.querySelectorAll('.ps'), cap = document.getElementById('hero-cap'), si = 0;
   function nextSlide() {
-    slides[si].classList.remove('on'); si = (si + 1) % slides.length; slides[si].classList.add('on');
+    slides[si].classList.remove('on'); if (pslides[si]) pslides[si].classList.remove('on'); si = (si + 1) % slides.length; slides[si].classList.add('on'); if (pslides[si]) pslides[si].classList.add('on');
     var k = slides[si].dataset.cap, dict = null;
     cap.setAttribute('data-i18n', k);
     if (window.SidevevLang && window.SidevevLang.text) cap.textContent = window.SidevevLang.text(k);
@@ -140,7 +141,7 @@
   }
   if (!reduce && slides.length > 1) {
     slides.forEach(function (s) { if (s.loading === 'lazy') { s.loading = 'eager'; } });
-    var heroVisible = true, fo = document.querySelector('.dev.front');
+    var heroVisible = true, fo = document.querySelector('.dev.front') || document.querySelector('.devices');
     if (fo) new IntersectionObserver(function (es) { heroVisible = es[0].isIntersecting; }).observe(fo);
     setInterval(function () { if (heroVisible && !document.hidden) nextSlide(); }, 3600);
   }
@@ -212,7 +213,7 @@
   document.addEventListener('sidevev:lang', function () { buildStudio(); ScrollTrigger.refresh(); });
 
   /* scroll effect: the hero frame settles to full size, image drifts inside */
-  gsap.fromTo('.stack', { scale: .92, rotateX: 6 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.hero-media', start: 'top 85%', end: 'top 15%', scrub: .6 } });
+  if (document.querySelector('.stack')) gsap.fromTo('.stack', { scale: .92, rotateX: 6 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.hero-media', start: 'top 85%', end: 'top 15%', scrub: .6 } });
   gsap.utils.toArray('.frame-view img').forEach(function (img) { gsap.fromTo(img, { yPercent: -3 }, { yPercent: 4, ease: 'none', scrollTrigger: { trigger: '.stack', start: 'top bottom', end: 'bottom top', scrub: true } }); });
 
   /* parallax: work images drift inside frames, even column moves at its own speed */
@@ -232,8 +233,8 @@
     });
     stage.addEventListener('pointerleave', function () { layersP.forEach(function (el) { gsap.to(el, { x: 0, y: 0, duration: 1, ease: 'power3.out' }); }); });
   });
-  gsap.fromTo('.dev.back', { yPercent: 8 }, { yPercent: -6, ease: 'none', scrollTrigger: { trigger: '.hero-stage', start: 'top bottom', end: 'bottom top', scrub: true } });
-  gsap.fromTo('.phone', { yPercent: 14 }, { yPercent: -14, ease: 'none', scrollTrigger: { trigger: '.hero-stage', start: 'top bottom', end: 'bottom top', scrub: true } });
+  if (document.querySelector('.dev.back')) gsap.fromTo('.dev.back', { yPercent: 8 }, { yPercent: -6, ease: 'none', scrollTrigger: { trigger: '.hero-stage', start: 'top bottom', end: 'bottom top', scrub: true } });
+  if (document.querySelector('.phone')) gsap.fromTo('.phone', { yPercent: 14 }, { yPercent: -14, ease: 'none', scrollTrigger: { trigger: '.hero-stage', start: 'top bottom', end: 'bottom top', scrub: true } });
   /* studio images drift at different speeds */
   gsap.fromTo('.sp1', { y: 30 }, { y: -20, ease: 'none', scrollTrigger: { trigger: '.studio-pics', start: 'top bottom', end: 'bottom top', scrub: true } });
   gsap.fromTo('.sp2', { y: -20 }, { y: 30, ease: 'none', scrollTrigger: { trigger: '.studio-pics', start: 'top bottom', end: 'bottom top', scrub: true } });
