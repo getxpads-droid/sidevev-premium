@@ -17,9 +17,12 @@
     gsap.ticker.lagSmoothing(0);
     window.SidevevLenis = lenis;
   }
+  function hdrH() { var h = document.getElementById('hdr'); return h ? Math.round(h.getBoundingClientRect().height) : 68; }
   function goTo(el) {
-    if (lenis) lenis.scrollTo(el, { offset: -64, duration: 1.4 });
-    else if (el === 0) scrollTo(0, 0); else el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+    var off = -(hdrH() + 16);
+    if (lenis) lenis.scrollTo(el, { offset: el === 0 ? 0 : off, duration: 1.4 });
+    else if (el === 0) scrollTo(0, 0);
+    else { var y = el.getBoundingClientRect().top + scrollY + off; scrollTo({ top: Math.max(0, y), behavior: reduce ? 'auto' : 'smooth' }); }
   }
   var form = document.getElementById('intake-form');
   function goContact(pkg) {
@@ -30,34 +33,71 @@
   }
   window.SidevevGoContact = goContact;
   document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     var a = e.target.closest('a[href^="#"]');
     if (!a) return;
     var id = a.getAttribute('href');
-    e.preventDefault(); closeMenu();
-    if (id === '#contact') { goContact(a.dataset.package); return; }
-    var el = (id === '#top' || id === '#') ? 0 : document.querySelector(id);
-    if (el !== null) goTo(el);
+    if (id.length < 2) return;
+    var el;
+    try { el = (id === '#top') ? 0 : document.querySelector(id); } catch (_) { return; }
+    if (el === null) return;
+    e.preventDefault();
+    if (id === '#contact') goContact(a.dataset.package); else goTo(el);
+    if (history.replaceState) history.replaceState(null, '', id);
+    /* move keyboard focus to the destination without jumping */
+    var f = el === 0 ? document.getElementById('main') : el;
+    if (f && id !== '#contact') { if (!f.hasAttribute('tabindex')) f.setAttribute('tabindex', '-1'); try { f.focus({ preventScroll: true }); } catch (_) {} }
   });
+  /* deep links such as index.html#pricing (from the legal pages) land below the header */
+  function landOnHash() {
+    var id = location.hash; if (!id || id.length < 2 || id === '#top') return;
+    var el = null; try { el = document.querySelector(id); } catch (_) {}
+    if (!el) return;
+    var jump = function () { var y = el.getBoundingClientRect().top + scrollY - hdrH() - 16; if (lenis) lenis.scrollTo(Math.max(0, y), { immediate: true, force: true }); else scrollTo(0, Math.max(0, y)); };
+    jump(); setTimeout(jump, 350); addEventListener('load', function () { setTimeout(jump, 200); }, { once: true });
+  }
+  landOnHash();
 
-  /* header */
+  /* header: always visible so the navigation buttons stay at the top */
   var hdr = document.getElementById('hdr'), lastY = 0;
   function onScroll() {
     var y = scrollY || 0;
     hdr.classList.toggle('solid', y > 20);
-    if (y > 500 && y > lastY + 4 && menu.hidden) hdr.classList.add('hide');
-    else if (y < lastY - 4 || y <= 500) hdr.classList.remove('hide');
     lastY = y;
   }
-  /* menu */
-  var menu = document.getElementById('menu'), mBtn = document.getElementById('menu-btn');
-  function closeMenu() { if (menu.hidden) return; menu.hidden = true; mBtn.setAttribute('aria-expanded', 'false'); root.classList.remove('lock'); if (lenis) lenis.start(); }
-  mBtn.addEventListener('click', function () {
-    if (!menu.hidden) { closeMenu(); return; }
-    menu.hidden = false; mBtn.setAttribute('aria-expanded', 'true'); root.classList.add('lock'); if (lenis) lenis.stop();
-    if (motion) gsap.from('.menu nav a', { y: 18, opacity: 0, duration: .6, stagger: .04, ease: 'power3.out' });
-  });
-  addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenu(); });
-  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  /* fade edges on the mobile button row when it can scroll further */
+  var navRow = hdr.querySelector('.hdr-nav');
+  function fades() {
+    if (!navRow) return;
+    var max = navRow.scrollWidth - navRow.clientWidth;
+    navRow.classList.toggle('fade-l', navRow.scrollLeft > 4);
+    navRow.classList.toggle('fade-r', max > 4 && navRow.scrollLeft < max - 4);
+  }
+  if (navRow) { navRow.addEventListener('scroll', fades, { passive: true }); addEventListener('resize', fades); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fades); }
+  /* highlight the button of the section in view, and keep it visible in the row */
+  var pills = Array.prototype.slice.call(hdr.querySelectorAll('.nav-pill'));
+  var ids = ['services', 'work', 'process', 'pricing', 'faq', 'contact'];
+  var current = null;
+  function setActive() {
+    var line = hdrH() + Math.min(innerHeight * 0.3, 220), best = null;
+    ids.forEach(function (id) { var el = document.getElementById(id); if (el && el.getBoundingClientRect().top <= line) best = id; });
+    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 4) best = 'contact';
+    if (best === current) return;
+    current = best;
+    pills.forEach(function (p) {
+      var on = p.getAttribute('href') === '#' + best;
+      p.classList.toggle('is-active', on);
+      if (on) p.setAttribute('aria-current', 'location'); else p.removeAttribute('aria-current');
+      if (on && navRow && navRow.scrollWidth > navRow.clientWidth + 4) {
+        var l = p.offsetLeft - (navRow.clientWidth - p.offsetWidth) / 2;
+        navRow.scrollTo({ left: Math.max(0, l), behavior: reduce ? 'auto' : 'smooth' });
+      }
+    });
+    fades();
+  }
+  var ticking = false;
+  function onScrollAll() { onScroll(); if (!ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; setActive(); }); } }
+  addEventListener('scroll', onScrollAll, { passive: true }); addEventListener('resize', setActive); onScroll(); setActive(); fades();
 
   /* sheets stop smooth scroll while open */
   var dialogs = document.querySelectorAll('dialog');

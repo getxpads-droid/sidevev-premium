@@ -427,3 +427,44 @@ img{height:auto}
 .dev.front .frame-view img{height:112%}
 .band-media img,.w-img img,.l-shot img{height:100%}
 @media (max-width:720px){.phone{display:none}.dev.back{width:48%}}
+
+/* v3.2 – slim top menu on every screen size (no popup): wordmark left, light widely spaced text links centred, NO/EN + one pill CTA right */
+.hdr{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"logo nav right";align-items:center;column-gap:24px;height:auto;min-height:68px}
+.hdr .logo{grid-area:logo}
+.hdr-r{grid-area:right;margin-left:0!important;gap:14px}
+.hdr-nav{grid-area:nav;display:flex!important;justify-content:center;min-width:0;margin-left:0}
+.hdr-nav-track{display:flex;gap:clamp(18px,2.6vw,40px);max-width:100%}
+.nav-pill{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;min-height:44px;padding:0 2px;font:450 14.5px/1 var(--sans);letter-spacing:.005em;white-space:nowrap;text-decoration:none;color:rgba(20,53,44,.78);transition:color .25s var(--ease);-webkit-tap-highlight-color:transparent}
+.nav-pill::after{content:"";position:absolute;left:0;right:0;bottom:11px;height:1.5px;border-radius:2px;background:var(--green);transform:scaleX(0);transform-origin:50% 50%;transition:transform .35s var(--ease)}
+.nav-pill:hover{color:var(--green)}
+.nav-pill:hover::after{transform:scaleX(1);background:rgba(20,53,44,.45)}
+.nav-pill.is-active,.nav-pill[aria-current]{color:var(--green);font-weight:550}
+.nav-pill.is-active::after,.nav-pill[aria-current]::after{transform:scaleX(1);background:var(--green);box-shadow:0 2px 0 0 var(--acc)}
+.nav-pill:focus-visible{outline:2px solid var(--green2);outline-offset:2px;border-radius:4px}
+.hdr .nav-pill-contact{display:none}
+.lang{gap:0}
+.lang button{position:relative;min-width:44px;min-height:44px;border-radius:6px;font-size:12.5px;transition:color .25s var(--ease)}
+.lang button[aria-pressed="true"]{color:var(--green);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:6px;text-decoration-color:var(--green)}
+.lang button:not([aria-pressed="true"]):hover{color:var(--green)}
+.hdr-cta.btn-sm{min-height:44px;padding:0 20px;font-size:14.5px;background:var(--green);color:var(--paper);transition:background-color .25s var(--ease),box-shadow .25s var(--ease)}
+.hdr-cta.btn-sm:hover{background:#1d4a3c;box-shadow:0 0 0 2px var(--acc)}
+@media (min-width:901px) and (max-width:1180px){.hdr-nav-track{gap:18px}.nav-pill{font-size:14px}.hdr{column-gap:16px}}
+@media (max-width:900px){
+  .hdr{grid-template-columns:1fr auto;grid-template-areas:"logo right" "nav nav";row-gap:0;padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:0;column-gap:12px;background:rgba(243,241,236,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:var(--line)}
+  .hdr-nav{display:block!important;margin:0 calc(-1 * var(--pad));padding:0 var(--pad);overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;scroll-padding-inline:var(--pad);border-top:1px solid rgba(20,53,44,.07)}
+  .hdr-nav::-webkit-scrollbar{display:none}
+  .hdr-nav-track{width:max-content;max-width:none;gap:26px}
+  .hdr-nav.fade-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
+  .hdr-nav.fade-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 44px);mask-image:linear-gradient(90deg,transparent,#000 44px)}
+  .hdr-nav.fade-l.fade-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent)}
+  .nav-pill{min-height:46px;font-size:14.5px}
+  .nav-pill::after{bottom:12px}
+  .hdr-r>.lang{display:inline-flex}
+  .hero{padding-top:clamp(146px,21vh,196px)}
+}
+@media (max-width:520px){.hdr{min-height:0}.hdr-cta{display:inline-flex}}
+@media (max-width:359px){.hdr-cta{display:none!important}.hdr .nav-pill-contact{display:inline-flex}}
+@media (max-width:360px){.hdr-nav-track{gap:22px}.logo{font-size:18px}}
+@media (max-width:900px){.hdr,.legal-page .nav{overflow-x:clip}.hdr-nav,.hdr-r,.legal-page .lang-switch{min-width:0}}
+@media (hover:none){.nav-pill:hover{color:rgba(20,53,44,.78)}.nav-pill:hover::after{transform:scaleX(0)}.nav-pill.is-active:hover,.nav-pill[aria-current]:hover{color:var(--green)}.nav-pill.is-active:hover::after,.nav-pill[aria-current]:hover::after{transform:scaleX(1);background:var(--green)}}
+.hdr-nav a:hover{color:var(--green)}

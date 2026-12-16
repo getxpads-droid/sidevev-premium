@@ -20,3 +20,14 @@
 .legal-nav a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink2);text-decoration:none}
 .legal-nav a:hover{color:var(--acc)}
 .legal-nav [hidden]{display:none}
+
+/* v3.2 – slim top menu */
+.legal-page .nav{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"logo nav right";align-items:center;column-gap:24px;height:auto;min-height:68px;padding-top:env(safe-area-inset-top)}
+.legal-page .nav .logo{grid-area:logo}
+.legal-page .lang-switch{grid-area:right;margin-left:0}
+.legal-page .nav .hdr-nav{grid-area:nav}
+.legal-page .lang-switch button{position:relative;border-radius:6px}
+.legal-page .lang-switch button[aria-pressed="true"]{color:#14352c;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:6px}
+.legal{padding-top:140px}
+@media (max-width:900px){.legal-page .nav{grid-template-columns:1fr auto;grid-template-areas:"logo right" "nav nav";row-gap:0;padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:0;column-gap:12px}.legal-page .nav .hdr-nav{border-top:1px solid rgba(20,53,44,.07)}.legal{padding-top:166px}}
+.legal-page .nav-pill-contact{display:inline-flex}
