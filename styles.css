@@ -694,3 +694,33 @@ img{height:auto}
 .sp-mini figcaption b{font-weight:500;color:#615f59}
 @media (hover:none),(pointer:coarse){.sp-hint{display:none}}
 @media (max-width:600px){.sp-cap{row-gap:8px}}
+
+/* ===== v3.5b – SPECIAL normal/offer prices with savings badges; care-plan discount tags on package cards ===== */
+.sp-prices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px;align-items:start}
+.sp-price{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
+.sp-price+.sp-price::before{content:none}
+.sp-price-l{font-size:11px!important;letter-spacing:.12em!important}
+.sp-was{font-size:15px;color:rgba(246,241,230,.6);text-decoration:line-through;text-decoration-color:rgba(205,242,63,.75);text-decoration-thickness:1.5px;white-space:nowrap}
+.sp-price-v{display:flex;flex-direction:column;gap:2px}
+.sp-price-v b{font-size:clamp(28px,2.6vw,38px);font-weight:500;letter-spacing:-.03em;line-height:1.05;white-space:nowrap}
+.sp-price-v b small{font:500 13px var(--mono);letter-spacing:.02em;color:rgba(246,241,230,.72);margin-left:3px}
+.sp-badge{display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;background:#cdf23f;color:#14352c;font:600 12px/1.2 var(--mono);letter-spacing:.02em;white-space:nowrap}
+.sheet-sp{display:grid;gap:10px;margin-top:4px}
+.sheet-sp-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:17px}
+.sheet-sp-row .mono{min-width:84px}
+.sheet-sp-row s{color:var(--mut);font-size:15px;text-decoration-color:var(--acc)}
+.sheet-sp-row b{font-weight:500;font-size:21px;letter-spacing:-.02em;color:var(--ink)}
+.sheet-sp .sp-badge{font-size:11.5px}
+@media (max-width:360px){.sp-prices{gap:16px 12px}.sp-price-v b{font-size:25px}.sp-badge{font-size:11px;padding:5px 8px}.sp-was{font-size:13.5px}}
+.care-disc{margin:0 0 0 auto;padding:6px 10px;border-radius:999px;background:#e3e9df;color:#14352c;border:1px solid rgba(20,53,44,.1);font:500 11.5px/1.2 var(--mono);letter-spacing:.02em;white-space:nowrap}
+.plan-top .care-disc+ .flag{margin-left:8px}
+.plan.is-featured .care-disc{background:rgba(205,242,63,.14);color:#cdf23f;border-color:rgba(205,242,63,.35)}
+.sheet-disc{margin-bottom:6px}
+@media (max-width:400px){.care-disc{font-size:11px;padding:5px 9px}}
+.sp-price-v b span{font:inherit!important;letter-spacing:inherit!important;color:inherit!important}
+.sp-prices{gap:18px 14px}
+.sp-badge{font-size:11.5px;padding:6px 9px}
+.flag{white-space:nowrap}.plan-top{gap:8px;flex-wrap:wrap;row-gap:8px}
+@media (max-width:480px){.sp-prices{grid-template-columns:minmax(0,1fr);gap:20px}.sp-price{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:14px}.sp-price-l{grid-column:1/-1}.sp-price-v{flex-direction:row;align-items:baseline;gap:10px;flex-wrap:wrap}.sp-badge{justify-self:start}}
+@media (min-width:1001px) and (max-width:1240px){.care-disc{font-size:10.5px;padding:5px 8px}}
+@media (max-width:360px){.sp-price{grid-template-columns:minmax(0,1fr);row-gap:10px}.sp-badge{font-size:11.5px}}
